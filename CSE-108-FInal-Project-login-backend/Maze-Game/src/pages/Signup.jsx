@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api";
 import "../styles/AuthPages.css";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -16,7 +17,19 @@ export default function Signup() {
     setError("");
 
     try {
-      await api.signup(username, password);
+      const response = await fetch(`${API_URL}/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Signup failed");
+      }
+
       navigate("/game");
     } catch (err) {
       setError(err.message || "Signup failed");
@@ -40,7 +53,6 @@ export default function Signup() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
-            disabled={loading}
           />
 
           <input
@@ -49,7 +61,6 @@ export default function Signup() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            disabled={loading}
           />
 
           <button type="submit" disabled={loading}>
@@ -58,8 +69,7 @@ export default function Signup() {
         </form>
 
         <p style={{ marginTop: "15px" }}>
-          Already have an account?{" "}
-          <a href="/login">Log in</a>
+          Already have an account? <a href="/login">Log in</a>
         </p>
       </div>
     </div>
