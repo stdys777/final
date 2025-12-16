@@ -1,25 +1,30 @@
 {
   "builds": [
+   
     {
-      "src": "package.json", 
+      "src": "Maze-Game/package.json", 
       "use": "@vercel/static-build",
       "config": {
-        "distDir": "dist"
+        
+        "distDir": "Maze-Game" 
       }
     },
+    
     {
-      "src": "app.py",
+      "src": "backend/api/index.py",
       "use": "@vercel/python"
     }
   ],
   "routes": [
+    
     {
       "src": "/api/(.*)",
-      "dest": "/app.py"
+      "dest": "/backend/api/index.py" 
     },
+    
     {
       "src": "/(.*)",
-      "dest": "/index.html"
+      "dest": "/Maze-Game/index.html" 
     }
   ]
 }

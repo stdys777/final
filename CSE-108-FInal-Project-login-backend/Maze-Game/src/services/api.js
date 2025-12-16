@@ -1,5 +1,4 @@
 // API Service for communicating with Flask backend
-// Use environment variable for API URL, default to localhost for development
 console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
 const API_BASE = import.meta.env.VITE_API_URL || (
@@ -11,7 +10,8 @@ const API_BASE = import.meta.env.VITE_API_URL || (
 export const api = {
   // Get current user data
   async signup(username, password) {
-    const response = await fetch(`${API_BASE}/signup`, {
+    // FIX: ADDED /api/ TO ROUTE
+    const response = await fetch(`${API_BASE}/api/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -27,7 +27,28 @@ export const api = {
     return data;
   },
 
+  // FIX: ADDED LOGIN FUNCTION FOR COMPLETENESS, ASSUMING IT'S USED
+  async login(username, password) {
+    // FIX: ADDED /api/ TO ROUTE
+    const response = await fetch(`${API_BASE}/api/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Login failed");
+    }
+
+    return data;
+  },
+
+
   async getUser() {
+    // This was already correct
     const response = await fetch(`${API_BASE}/api/user`, {
       credentials: "include", // Include cookies for session
     });
