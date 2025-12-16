@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../api";
 import "../styles/AuthPages.css";
 
 export default function Signup() {
@@ -15,22 +16,10 @@ export default function Signup() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:5000/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-        credentials: "include",
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        navigate("/game");
-      } else {
-        setError(data.error || "Signup failed");
-      }
+      await api.signup(username, password);
+      navigate("/game");
     } catch (err) {
-      setError("Signup failed. Is the backend running?");
+      setError(err.message || "Signup failed");
     } finally {
       setLoading(false);
     }
@@ -51,14 +40,18 @@ export default function Signup() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
+            disabled={loading}
           />
+
           <input
             type="password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            disabled={loading}
           />
+
           <button type="submit" disabled={loading}>
             {loading ? "Creating account..." : "Start Adventure"}
           </button>

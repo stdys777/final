@@ -3,13 +3,30 @@
 console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
 const API_BASE = import.meta.env.VITE_API_URL || (
-  import.meta.env.MODE === 'production' 
+  import.meta.env.MODE === 'production'
     ? (() => { throw new Error('VITE_API_URL environment variable is required for production'); })()
     : "http://localhost:5000"
 );
 
 export const api = {
   // Get current user data
+  async signup(username, password) {
+    const response = await fetch(`${API_BASE}/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Signup failed");
+    }
+
+    return data;
+  },
+
   async getUser() {
     const response = await fetch(`${API_BASE}/api/user`, {
       credentials: "include", // Include cookies for session
