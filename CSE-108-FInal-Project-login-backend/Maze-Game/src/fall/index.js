@@ -10,7 +10,7 @@ export const createGame = (parentId) => {
     height: 3000,
     physics: {
       default: "arcade",
-      arcade: { debug: true }
+      arcade: { debug: false }
     },
     dom: {
         createContainer: true // Enable DOM elements

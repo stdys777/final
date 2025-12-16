@@ -1,5 +1,7 @@
 // API Service for communicating with Flask backend
 // Use environment variable for API URL, default to localhost for development
+console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
+
 const API_BASE = import.meta.env.VITE_API_URL || (
   import.meta.env.MODE === 'production' 
     ? (() => { throw new Error('VITE_API_URL environment variable is required for production'); })()

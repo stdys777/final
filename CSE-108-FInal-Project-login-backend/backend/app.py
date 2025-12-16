@@ -12,6 +12,7 @@ app = Flask(__name__)
 app.config['CORS_HEADERS'] = 'Content-Type'
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'development')
 FRONTEND_URL = os.environ.get('FRONTEND_URL')
+FRONTEND_URL = FRONTEND_URL.rstrip("/")
 
 # In production, FRONTEND_URL must be set
 if ENVIRONMENT == 'production' and not FRONTEND_URL:
@@ -19,7 +20,7 @@ if ENVIRONMENT == 'production' and not FRONTEND_URL:
 
 # Use localhost for development if not set
 if not FRONTEND_URL:
-    FRONTEND_URL = 'http://localhost:5173'
+    FRONTEND_URL = 'https://final-ashen-six.vercel.app/'
 
 print(f"Environment: {ENVIRONMENT}")
 print(f"Frontend URL: {FRONTEND_URL}")
@@ -33,18 +34,21 @@ CORS(app, supports_credentials=True,
 
 # Database configuration - Use Supabase PostgreSQL for production
 if ENVIRONMENT == 'production':
-    # Supabase PostgreSQL connection
     db_url = os.environ.get('DATABASE_URL')
-    if db_url and db_url.startswith('postgres://'):
-        db_url = db_url.replace('postgres://', 'postgresql://')
-    app.config["SQLALCHEMY_DATABASE_URI"] = db_url or "postgresql://user:password@host/dbname"
+    if not db_url:
+        raise RuntimeError("DATABASE_URL must be set in production")
+
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://")
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 else:
-    # SQLite for local development
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///test.db"
 
+
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = ENVIRONMENT == 'production'
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_pre_ping": True,
@@ -68,7 +72,7 @@ def home():
 
 # Keep auth routes but handle both form and JSON
 @app.route("/signup", methods=["GET", "POST", "OPTIONS"])
-@cross_origin(supports_credentials=True)
+
 def signup():
     if request.method == "POST":
         # Handle JSON from React
@@ -101,7 +105,7 @@ def signup():
     return redirect(f"{FRONTEND_URL}/signup")
 
 @app.route("/login", methods=["GET", "POST", "OPTIONS"])
-@cross_origin(supports_credentials=True)
+
 def login():
     if request.method == "POST":
         # Handle JSON from React
@@ -281,4 +285,4 @@ def api_store_buy():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
